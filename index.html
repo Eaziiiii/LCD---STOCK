@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LCD Stock</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("lcdStock.theme")||"midnight"}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LCD Stock">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<style>
+:root{color-scheme:dark;--bg:#000;--solid:#0c0c12;--navbg:rgba(14,14,20,.84);--card:rgba(255,255,255,.045);--ink:#f1f3fa;--mute:#8e98b3;--line:rgba(255,255,255,.09);--accent:#6aa5ff;--soft:rgba(91,155,255,.15);--in:#3ddc97;--out:#ff7a70;--warn:#ffcb6b;--warnbg:rgba(255,190,70,.1);--grad:linear-gradient(135deg,#4aa3ff,#2c5be6 60%,#5b3fe0);--gout:linear-gradient(135deg,#ff8a75,#e0413a);--gin:linear-gradient(135deg,#3fe3a1,#10905a);--shadow:0 12px 32px rgba(0,0,0,.65);--orb:.15}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable","Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;padding-bottom:108px;-webkit-tap-highlight-color:transparent}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:var(--orb);pointer-events:none;animation:float 16s ease-in-out infinite alternate}
+body::before{width:420px;height:420px;background:#2f7bff;top:-120px;left:-100px}
+body::after{width:380px;height:380px;background:#7a4dff;bottom:-120px;right:-80px;animation-delay:-8s}
+@keyframes float{to{transform:translate(60px,50px) scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px transparent}}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:var(--navbg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:4px;z-index:5}
+nav b{display:none}
+nav button{flex:1;border:0;background:none;color:var(--mute);padding:7px 0 5px;font-size:11px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:20px}
+nav i{display:grid;place-items:center;width:48px;height:30px;border-radius:15px;transition:background .3s,color .3s,transform .3s,box-shadow .3s}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);font-weight:700}
+nav button.on i{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(44,91,230,.5);transform:translateY(-2px)}
+main{max-width:1040px;margin:auto;padding:18px 16px}
+section{display:none}section.on{display:block}
+h1{font-size:27px;letter-spacing:-.02em;margin:4px 0 16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+h2{font-size:15px;margin:0 0 10px}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-height:46px;transition:transform .15s,filter .2s,background .2s,border-color .2s,box-shadow .2s}
+input,select{width:100%}
+option,optgroup{background:var(--solid);color:var(--ink)}
+button{cursor:pointer}
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+label>input,label>select{display:block;margin-top:5px}
+.primary,.filebtn{background:var(--grad);border-color:transparent;color:#fff;font-weight:700;box-shadow:0 8px 22px rgba(44,91,230,.4)}
+.big{width:100%;min-height:54px;font-size:17px;font-weight:700;border-radius:18px}
+.big.out{background:var(--gout);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(224,65,58,.4)}
+.big.in{background:var(--gin);border-color:transparent;color:#fff;box-shadow:0 8px 22px rgba(16,144,90,.4)}
+.danger{color:var(--out)}
+.link{border:0;background:none;color:var(--accent);padding:4px 8px;min-height:36px;font-weight:600}
+.filebtn{display:grid;place-items:center;min-height:48px;border-radius:14px;font-size:15px;color:#fff;margin:0 0 10px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:var(--shadow)}
+.stats div:first-child{background:var(--grad);border-color:transparent}
+.stats div:first-child span{color:rgba(255,255,255,.82)}.stats div:first-child b{color:#fff}
+.stats span{display:block;font-size:12px;color:var(--mute)}
+.stats b{font-size:26px;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px}
+.seg button{border:0;background:none;font-weight:700;border-radius:14px}
+.seg button.on[data-type=out]{background:var(--gout);color:#fff;box-shadow:0 6px 16px rgba(224,65,58,.4)}
+.seg button.on[data-type=in]{background:var(--gin);color:#fff;box-shadow:0 6px 16px rgba(16,144,90,.4)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips button{white-space:nowrap;border-radius:99px;min-height:40px;padding:6px 14px 6px 8px;display:inline-flex;align-items:center;gap:8px}
+.chips button:first-child{padding-left:16px}
+.chips button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:700}
+.pick{max-height:190px;overflow-y:auto;border:1px solid var(--line);border-radius:16px;margin:10px 0 14px;background:var(--card)}
+.pick button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;background:none}
+.pick button.on{background:var(--soft);box-shadow:inset 4px 0 var(--accent);font-weight:700}
+.pick .left{color:var(--mute);font-size:13px;white-space:nowrap}
+.nm{display:inline-flex;align-items:center;gap:10px}
+.bd{display:inline-grid;place-items:center;flex:none;border-radius:30%;color:#fff;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.28);overflow:hidden}
+.bd.img{background:#fff}.bd img{width:100%;height:100%;object-fit:contain;padding:10%}
+.step{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:14px}
+.step input{text-align:center;font-size:24px;font-weight:700}
+.step button{font-size:24px;padding:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item small,small{display:block;color:var(--mute)}
+.qty{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{color:var(--in)}.out,.low{color:var(--out)}
+.tag{font-size:11px;font-weight:700;border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:8px;animation:pulse 2s infinite}
+.bh{display:flex;align-items:center;gap:12px;margin-bottom:6px}.bh h2{margin:0;flex:1;font-size:16px}
+.logo{padding:0;min-height:0;border:0;background:none;border-radius:30%;position:relative}
+.logo:hover{transform:scale(1.08)}
+.hint{color:var(--mute);font-size:13px;margin:0 0 10px}
+.bpick{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px;max-height:112px;overflow-y:auto}
+.bpick button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 10px 3px 4px;border-radius:99px;font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute)}
+tfoot td{font-weight:700;border-bottom:0}
+details summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:10px;min-height:30px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"›";font-size:22px;color:var(--mute);transition:transform .25s}
+details[open] summary::after{transform:rotate(90deg)}
+details summary .sn{flex:1;display:inline-flex;align-items:center;gap:10px}
+details summary span{color:var(--mute);font-weight:400;font-size:13px}
+details[open] summary{margin-bottom:8px}
+.month{display:grid;grid-template-columns:50px 1fr 50px;gap:8px;margin-bottom:14px}
+.empty{color:var(--mute);text-align:center;padding:18px 0;margin:0}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+dialog{border:1px solid var(--line);border-radius:26px;background:var(--solid);color:var(--ink);width:min(430px,94vw);padding:20px;box-shadow:var(--shadow)}
+dialog[open]{animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+dialog::backdrop{background:rgba(3,6,16,.6);backdrop-filter:blur(6px)}
+.actions{display:flex;gap:8px;margin-top:6px}.actions button{flex:1}
+.bdlg{text-align:center}.bdlg .bd{margin:4px auto 10px}
+#msg{position:fixed;left:16px;right:16px;bottom:100px;max-width:440px;margin:auto;padding:11px 16px;border-radius:16px;background:var(--solid);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:12px;z-index:9;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+#msg.bad{background:var(--out);color:#fff;border-color:transparent}
+#msg button{background:none;border-color:currentColor;color:inherit;min-height:34px;padding:4px 14px}
+.enter>*,.enter #stockList>*,.enter #report>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.enter>*:nth-child(2){animation-delay:.05s}.enter>*:nth-child(3){animation-delay:.1s}.enter>*:nth-child(4){animation-delay:.15s}.enter>*:nth-child(n+5){animation-delay:.2s}
+.enter #stockList>*:nth-child(2),.enter #report>*:nth-child(2){animation-delay:.1s}.enter #stockList>*:nth-child(3),.enter #report>*:nth-child(3){animation-delay:.15s}.enter #stockList>*:nth-child(n+4),.enter #report>*:nth-child(n+4){animation-delay:.2s}
+.seg button.on[data-htype=out]{background:var(--gout);color:#fff;box-shadow:0 6px 16px rgba(224,65,58,.4)}
+.seg button.on[data-htype=in]{background:var(--gin);color:#fff;box-shadow:0 6px 16px rgba(16,144,90,.4)}
+.pricerow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:10px}.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:5px}
+.total{min-height:46px;display:flex;align-items:center;padding:6px 14px;border:1px dashed var(--accent);border-radius:14px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;background:var(--soft);overflow-wrap:anywhere}
+.item>.amt{flex:none;text-align:right;white-space:nowrap}.amt b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700;margin-bottom:4px}.dh span{color:var(--mute);font-weight:400;font-size:13px;text-align:right}
+.stats b.money{font-size:21px;overflow-wrap:anywhere}
+.stats.two{grid-template-columns:1fr 1fr}
+.stats.two div:first-child{background:var(--gin)}
+@media (min-width:860px){
+  body{padding:0 0 0 246px}
+  nav{top:12px;bottom:12px;left:12px;right:auto;width:222px;flex-direction:column;justify-content:flex-start;gap:4px;padding:16px 12px;border-radius:26px}
+  nav b{display:flex;align-items:center;gap:10px;font-size:18px;padding:2px 6px 18px}
+  nav b .mark{width:36px;height:36px;border-radius:11px;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(44,91,230,.5)}
+  nav button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:6px 10px;border-radius:16px;justify-content:flex-start}
+  nav i{width:36px;height:34px}
+  nav button.on{background:var(--soft)}
+  nav button.on i{transform:none}
+  main{padding:28px}
+  .cols{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+  #msg{left:246px;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{background:var(--page) fixed;min-height:100%;overscroll-behavior-y:none}
+body{background:transparent}
+:root{--page:radial-gradient(110% 60% at 12% -8%,#17265a 0%,transparent 62%),radial-gradient(90% 55% at 100% 100%,#321a6e 0%,transparent 58%),#060811;--orb:.3;--card:rgba(255,255,255,.065);--line:rgba(255,255,255,.13);--mute:#a9b3cd}
+:root[data-theme=black]{--page:#000;--orb:.12;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1)}
+:root[data-theme=ocean]{--page:radial-gradient(100% 60% at 85% -10%,#0d4a5c 0%,transparent 62%),radial-gradient(90% 60% at 0% 100%,#0b2f63 0%,transparent 58%),#030a10;--orb:.28;--accent:#4fd1e6;--soft:rgba(79,209,230,.15);--grad:linear-gradient(135deg,#35d0e0,#2680e6 60%,#4a56e0)}
+body{font-size:16px}
+.card{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),var(--shadow)}
+nav button{color:var(--mute)}
+#welcome{text-align:center;max-width:520px;margin:28px auto;padding:30px 22px}
+#welcome svg{width:120px;height:120px;margin-bottom:6px;filter:drop-shadow(0 10px 24px rgba(74,163,255,.45))}
+#welcome h2{font-size:21px}
+#welcome p{color:var(--mute);margin:0 0 18px}
+body{padding-top:env(safe-area-inset-top)}
+#upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));max-width:440px;margin:auto;z-index:20;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:16px;background:var(--grad);color:#fff;font-weight:700;box-shadow:var(--shadow)}
+#upd button{background:#fff;color:#1b2f8a;border:0;min-height:40px;font-weight:800}
+.ok{color:var(--in)}
+button{transition:transform .35s cubic-bezier(.34,1.56,.64,1),filter .2s,background .2s,border-color .2s,box-shadow .2s}
+button:active{transform:scale(.93)}
+:root{--gadj:linear-gradient(135deg,#ffcb6b,#e0891e)}
+.seg{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.seg button.on[data-type=adj],.seg button.on[data-htype=adj]{background:var(--gadj);color:#2a1800;box-shadow:0 6px 16px rgba(224,137,30,.4)}
+.big.adj{background:var(--gadj);border-color:transparent;color:#2a1800;box-shadow:0 8px 22px rgba(224,137,30,.4)}
+.adj{color:var(--warn)}
+nav button{position:relative;z-index:1}
+#ind{position:absolute;left:0;top:0;z-index:0;border-radius:20px;background:var(--soft);border:1px solid var(--line);transition:transform .5s cubic-bezier(.3,1.35,.5,1),width .3s,height .3s;pointer-events:none}
+nav button.on{background:none!important}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),var(--shadow);min-width:0}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tile.hero{grid-column:1/-1;background:var(--grad);border-color:transparent}
+.tile.hero span{color:rgba(255,255,255,.85)}.tile.hero b{font-size:38px;color:#fff}
+.bars{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:130px}
+.bars i{background:var(--grad);border-radius:6px 6px 2px 2px;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;opacity:.85}
+.bars i.now{background:var(--gin);opacity:1;box-shadow:0 0 14px rgba(63,227,161,.5)}
+.bars.lab{height:auto;margin-top:6px}.bars.lab span{font-size:10px;color:var(--mute);text-align:center}
+.hb{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin-bottom:12px}
+.hb u{grid-column:1/-1;height:8px;border-radius:99px;background:var(--grad);transform-origin:left;animation:growx .8s cubic-bezier(.2,.8,.2,1) both}
+.qty small{display:block;font-size:11px;font-weight:600;text-align:right}
+.enter #dashBody{animation:none}
+.enter #dashBody>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+.burst{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30;animation:bfade 1.1s both}
+.burst svg{width:96px;height:96px;fill:rgba(12,12,18,.88);stroke:var(--in);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 22px rgba(61,220,151,.7));animation:bspring .5s cubic-bezier(.34,1.56,.64,1)}
+.burst path{fill:none;stroke-dasharray:50;stroke-dashoffset:50;animation:bdraw .45s .2s forwards}
+@keyframes bfade{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0}}
+@keyframes bspring{from{transform:scale(.3)}}
+@keyframes bdraw{to{stroke-dashoffset:0}}
+.tile:last-child{grid-column:1/-1}
+@media (min-width:860px){.tiles{grid-template-columns:repeat(3,1fr)}.tile:last-child{grid-column:auto}}
+dialog{max-height:calc(100dvh - 24px);max-width:calc(100vw - 24px);overflow-y:auto}
+dialog,.bpick{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+.bpick{padding-bottom:4px}
+.bpick::-webkit-scrollbar,dialog::-webkit-scrollbar{width:6px}
+.bpick::-webkit-scrollbar-thumb,dialog::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:9px}
+.bpick::-webkit-scrollbar-track,dialog::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><span id="ind"></span>
+  <b><span class="mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>LCD Stock</b>
+  <button data-tab="dash" class="on"><i><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg></i>Home</button>
+  <button data-tab="home"><i><svg viewBox="0 0 24 24"><path d="M7 4v16M7 4L3.5 7.5M7 4l3.5 3.5M17 20V4m0 16l-3.5-3.5M17 20l3.5-3.5"/></svg></i>Record</button>
+  <button data-tab="stock"><i><svg viewBox="0 0 24 24"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg></i>Stock</button>
+  <button data-tab="reports"><i><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></i>Monthly</button>
+  <button data-tab="history"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></i>History</button>
+  <button data-tab="settings"><i><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 20h16"/></svg></i>Backup</button>
+</nav>
+<div id="upd" hidden><span>Update available</span><button id="updBtn">Tap to refresh</button></div>
+<main>
+
+<section id="dash" class="on"><h1>Dashboard</h1><div id="dashBody"></div></section>
+
+<section id="home">
+  <h1>Record stock</h1>
+  <div class="warn" id="backupWarn" hidden></div>
+  <div id="homeStats"></div>
+  <div class="card" id="welcome" hidden>
+    <svg viewBox="0 0 120 120" fill="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4aa3ff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient></defs><rect x="34" y="12" width="52" height="96" rx="12" fill="#0b0d18" stroke="url(#wg)" stroke-width="3"/><rect x="40" y="20" width="40" height="72" rx="6" fill="url(#wg)" opacity=".9"/><path d="M50 56h20M60 46v20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="52" y="97" width="16" height="3" rx="1.5" fill="#6b7390"/></svg>
+    <h2>Start here</h2>
+    <p>Add your first LCD model with the quantity you have now.</p>
+    <button class="big primary" data-add>+ Add LCD model</button>
+  </div>
+  <div class="cols" id="homeCols">
+    <form class="card" id="moveForm" novalidate>
+      <div class="seg">
+        <button type="button" data-type="out">Sold</button>
+        <button type="button" data-type="in">Received</button>
+        <button type="button" data-type="adj">Adjust</button>
+      </div>
+      <div class="chips" id="pickChips"></div>
+      <input id="pickSearch" type="search" placeholder="Search model" aria-label="Search model">
+      <div class="pick" id="pickList"></div>
+      <div class="step">
+        <button type="button" data-step="-1" aria-label="Less">−</button>
+        <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Quantity">
+        <button type="button" data-step="1" aria-label="More">+</button>
+      </div>
+      <label id="adjWrap" hidden>Reason<select id="adjReason"><option value="Count correction|1">Count correction: add</option><option value="Count correction|-1">Count correction: remove</option><option value="Damaged|-1">Damaged or defective: remove</option><option value="Returned by customer|1">Returned by customer: add</option><option value="Returned to supplier|-1">Returned to supplier: remove</option></select></label>
+      <div class="pricerow">
+        <label><span id="priceLbl">Price each (optional)</span><input id="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <div class="field"><span class="lbl">Total</span><div class="total" id="total">—</div></div>
+      </div>
+      <div class="two">
+        <label><span id="dateLbl">Date sold</span><input type="date" id="date"></label>
+        <label>Note (optional)<input id="note" maxlength="200" placeholder="Customer, job no."></label>
+      </div>
+      <div class="warn" id="dateWarn" hidden>This date is not today.</div>
+      <button class="big" id="saveMove">Save</button>
+    </form>
+    <div class="card"><h2>Latest entries</h2><div id="todayList"></div></div>
+  </div>
+</section>
+
+<section id="stock">
+  <h1>Stock</h1>
+  <button class="big primary" data-add style="margin-bottom:12px">+ Add LCD model</button>
+  <input id="search" type="search" placeholder="Search brand or model" aria-label="Search stock" style="margin-bottom:8px">
+  <p class="hint">Tap a brand badge to upload its logo.</p>
+  <div class="chips" id="stockChips"></div>
+  <div id="stockList"></div>
+</section>
+
+<section id="reports">
+  <h1>Monthly totals</h1>
+  <div class="month">
+    <button data-month="-1" aria-label="Previous month">‹</button>
+    <input type="month" id="month" aria-label="Month">
+    <button data-month="1" aria-label="Next month">›</button>
+  </div>
+  <div id="report"></div>
+  <button class="big" id="bMonthCsv">Export this month for Excel</button>
+</section>
+
+<section id="history">
+  <h1>History</h1>
+  <div class="seg" id="hSeg">
+    <button type="button" data-htype="out">Sold</button>
+    <button type="button" data-htype="in">Received</button>
+    <button type="button" data-htype="adj">Adjust</button>
+  </div>
+  <div id="hStats"></div>
+  <div class="card">
+    <div class="two">
+      <label>From<input type="date" id="hFrom"></label>
+      <label>To<input type="date" id="hTo"></label>
+    </div>
+    <label>Model<select id="hModel"></select></label>
+    <label>Search notes<input id="hNote" type="search"></label>
+    <button class="link" id="hClear">Clear filters</button>
+  </div>
+  <div id="histList"></div>
+  <button class="big" id="more" hidden>Show more</button>
+</section>
+
+<section id="settings">
+  <h1>Backup</h1>
+  <div class="card">
+    <h2>Keep your data safe</h2>
+    <p>Your records are saved only in this browser on this device. Download a backup often and keep it somewhere else, such as a USB drive or cloud folder.</p>
+    <p id="lastBackup"></p>
+    <button class="big primary" id="bSave">Download backup</button>
+  </div>
+  <div class="card">
+    <button class="big" id="bShare">Share backup (WhatsApp, Drive, email…)</button>
+  </div>
+  <div class="card">
+    <h2>App &amp; storage</h2>
+    <p id="stStatus">Checking storage…</p>
+    <p class="hint" id="iosHint" hidden>On iPhone: tap the Share icon in Safari, then “Add to Home Screen”.</p>
+    <button class="big primary" id="bInstall" hidden>Install app</button>
+  </div>
+  <div class="card">
+    <h2>Restore a backup</h2>
+    <p>This replaces everything currently in the app.</p>
+    <input type="file" id="bLoad" accept=".json,application/json" aria-label="Backup file">
+  </div>
+  <div class="card">
+    <h2>Export to Excel</h2>
+    <button class="big" id="bCsv">Export all history (CSV)</button>
+  </div>
+  <div class="card">
+    <h2>Look</h2>
+    <div class="chips" id="themes" style="padding-bottom:0"><button data-th="midnight">Midnight gradient</button><button data-th="black">Pure black</button><button data-th="ocean">Ocean</button></div>
+  </div>
+  <div class="card">
+    <h2>Currency symbol</h2>
+    <input id="curIn" maxlength="4" aria-label="Currency symbol">
+  </div>
+</section>
+</main>
+
+<dialog id="modelDlg">
+  <form id="modelForm" novalidate>
+    <h2 id="modelTitle"></h2>
+    <label>Brand<input id="mBrand" list="brands" maxlength="40" placeholder="e.g. Samsung, Vivo" autocomplete="off"></label>
+    <datalist id="brands"></datalist>
+    <div class="bpick" id="bPick"></div>
+    <label>Model<input id="mName" maxlength="60" placeholder="e.g. A15, Y20" autocomplete="off"></label>
+    <div class="two">
+      <label><span id="startLabel">Quantity now</span><input id="mStart" placeholder="0" type="number" inputmode="numeric" min="0"></label>
+      <label>Warn when at or below<input id="mLow" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <div class="two">
+      <label>Selling price (optional)<input id="mSell" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+      <label>Buying price (optional)<input id="mBuy" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+    </div>
+    <div class="warn" id="modelErr" hidden></div>
+    <div class="actions">
+      <button type="button" class="danger" id="mDelete">Delete</button>
+      <button type="button" data-close>Cancel</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="entryDlg">
+  <form id="entryForm" novalidate>
+    <h2 id="entryTitle"></h2>
+    <label>Type<select id="eType"><option value="out">Sold</option><option value="in">Received</option><option value="adj">Adjustment</option></select></label>
+    <div class="two">
+      <label>Quantity<input id="eQty" type="number" inputmode="numeric" min="1"></label>
+      <label>Price each (optional)<input id="ePrice" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+    </div>
+    <label>Date<input id="eDate" type="date"></label>
+    <label>Note<input id="eNote" maxlength="200"></label>
+    <div class="warn" id="entryErr" hidden></div>
+    <div class="actions">
+      <button type="button" class="danger" id="eDelete">Delete</button>
+      <button type="button" data-close>Cancel</button>
+      <button class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="brandDlg">
+  <div class="bdlg">
+    <div id="brandPrev"></div>
+    <h2 id="brandName"></h2>
+    <p class="hint">Upload your own logo image (PNG, JPG or WebP). It is saved in this app only.</p>
+    <label class="filebtn">Upload logo<input type="file" id="lgFile" accept="image/png,image/jpeg,image/webp" hidden></label>
+    <div class="actions"><button type="button" class="danger" id="lgRemove">Remove logo</button><button type="button" data-close>Done</button></div>
+  </div>
+</dialog>
+<div id="msg" role="status" hidden></div>
+
+<script>
+const KEY='lcdStock.v1', BKEY='lcdStock.lastBackup', CKEY='lcdStock.currency';
+const $=id=>document.getElementById(id);
+const all=sel=>document.querySelectorAll(sel);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const dfmt=(s,o)=>new Date(s+'T00:00').toLocaleDateString(undefined,o);
+const niceDate=s=>dfmt(s,{day:'numeric',month:'short',year:'numeric'});
+const longDate=s=>dfmt(s,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const shortDate=s=>dfmt(s,s.slice(0,4)===today().slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'});
+
+let cur='₱';try{cur=localStorage.getItem(CKEY)||'₱'}catch(e){}
+const money=v=>{const r=Math.round(v*100)/100;return cur+r.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})};
+const cents=m=>Math.round((m.price||0)*100)*m.qty;           // exact money in cents
+const sumC=(list,type)=>list.reduce((t,m)=>m.type===type?t+cents(m):t,0);
+const whole=(v,min)=>v!==''&&Number.isInteger(Number(v))&&Number(v)>=min&&Number(v)<=1000000;
+const okPrice=v=>v===''||(Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=10000000);
+const toPrice=v=>Math.round(Number(v)*100)/100;
+
+function valid(d){
+  const n=x=>Number.isInteger(x)&&x>=0, s=x=>typeof x==='string', p=x=>x===undefined||(typeof x==='number'&&Number.isFinite(x)&&x>=0);
+  return !!d&&Array.isArray(d.models)&&Array.isArray(d.moves)
+    &&d.models.every(m=>m&&s(m.id)&&s(m.name)&&(m.brand===undefined||s(m.brand))&&n(m.start)&&n(m.low)&&p(m.sell)&&p(m.buy))
+    &&d.moves.every(m=>m&&s(m.id)&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&n(m.qty)&&['in','out','adj'].includes(m.type)&&(m.adj===undefined||m.adj===1||m.adj===-1)&&(m.reason===undefined||s(m.reason))&&(m.note===undefined||s(m.note))&&p(m.price)&&d.models.some(x=>x.id===m.model))
+    &&(d.logos===undefined||(!!d.logos&&typeof d.logos==='object'&&Object.values(d.logos).every(v=>s(v)&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(v))));
+}
+function load(){
+  let raw=null;
+  try{
+    raw=localStorage.getItem(KEY);
+    if(raw){const d=JSON.parse(raw);if(valid(d))return d;throw 0}
+  }catch(e){
+    // Keep the unreadable copy so the next save does not destroy it
+    try{if(raw)localStorage.setItem(KEY+'.damaged',raw)}catch(_){}
+    setTimeout(()=>toast('Saved data could not be read. Restore a backup.',true));
+  }
+  return {models:[],moves:[]};
+}
+let data=load();
+const ui={tab:'home',type:'out',htype:'out',pickBrand:'',pick:'',stockBrand:'',editModel:null,editEntry:null,limit:50,dateTouched:false,priceTouched:false};
+
+const brandOf=m=>m.brand||'Other';
+// Popular phone brands in the Philippines (names only; logos are uploaded by the user)
+const POPULAR=['Samsung','Oppo','Vivo','Realme','Xiaomi','Redmi','Infinix','Tecno','Itel','Apple','Huawei','Honor','Poco','Motorola','Nokia','Cherry Mobile'];
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const badge=(b,px)=>{
+  const l=data.logos&&data.logos[b], st=`width:${px}px;height:${px}px;font-size:${Math.round(px*.44)}px`;
+  if(l)return `<span class="bd img" style="${st}"><img alt="" src="${esc(l)}"></span>`;
+  const h=hue(b);
+  return `<span class="bd" style="${st};background:linear-gradient(135deg,hsl(${h} 82% 60%),hsl(${(h+45)%360} 75% 42%))">${esc((b[0]||'?').toUpperCase())}</span>`;
+};
+let COST={cogs:{},avg:{},no:new Set()};
+// Moving average cost: every Received entry re-averages the cost of what is on the shelf; a sale takes the current average.
+function computeCosts(){
+  const cogs={},avg={},no=new Set();
+  const ord=data.moves.map((m,i)=>[m,i]).sort((a,b)=>a[0].date.localeCompare(b[0].date)||a[1]-b[1]);
+  data.models.forEach(mod=>{
+    let q=mod.start,a=(mod.buy||0)*100;
+    ord.forEach(([m])=>{if(m.model!==mod.id)return;
+      if(m.type==='in'){const p=m.price!==undefined?m.price*100:mod.buy!==undefined?mod.buy*100:a,d=Math.max(q,0)+m.qty;if(d>0)a=(Math.max(q,0)*a+m.qty*p)/d;q+=m.qty}
+      else if(m.type==='out'){cogs[m.id]=m.qty*a;if(!a)no.add(m.id);q-=m.qty}
+      else q+=signed(m)});
+    avg[mod.id]=a;
+  });
+  return {cogs,avg,no};
+}
+const profitC=list=>list.reduce((t,m)=>m.type==='out'&&m.price!==undefined&&COST.cogs[m.id]!==undefined?t+cents(m)-COST.cogs[m.id]:t,0);
+const fm=(el,x)=>el.dataset.f==='m'?money(x/100):x;
+const lastVal={};
+function countUp(){
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  all('[data-k]').forEach(el=>{
+    const k=el.dataset.k, v=Number(el.dataset.v), from=lastVal[k]===undefined?0:lastVal[k];
+    lastVal[k]=v;
+    if(from===v||calm){el.textContent=fm(el,v);return}
+    const t0=performance.now();
+    (function f(t){const p=Math.min(1,(t-t0)/650);el.textContent=fm(el,Math.round(from+(v-from)*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(f)})(t0);
+  });
+}
+
+const modelById=id=>data.models.find(m=>m.id===id);
+const full=m=>brandOf(m)+' '+m.name;
+const signed=m=>m.type==='in'?m.qty:m.type==='adj'?m.qty*(m.adj===-1?-1:1):-m.qty;
+const kind=m=>m.type==='in'?'Received':m.type==='adj'?'Adjustment':'Sold';
+const stockOf=(mod,moves=data.moves)=>moves.reduce((t,m)=>m.model===mod.id?t+signed(m):t,mod.start);
+const sum=(list,type)=>list.reduce((t,m)=>m.type===type?t+m.qty:t,0);
+const sorted=()=>[...data.models].sort((a,b)=>brandOf(a).localeCompare(brandOf(b))||a.name.localeCompare(b.name,undefined,{numeric:true}));
+const brandList=()=>[...new Set(sorted().map(brandOf))];
+function lastDates(){
+  const l={};
+  data.moves.forEach(m=>{const o=l[m.model]||(l[m.model]={});if(!o[m.type]||m.date>o[m.type])o[m.type]=m.date});
+  return l;
+}
+
+// True if stock would fall below zero at the end of any day
+function goesNegative(mod,moves){
+  const days={};
+  moves.forEach(m=>{if(m.model===mod.id)days[m.date]=(days[m.date]||0)+signed(m)});
+  let bal=mod.start;
+  return Object.keys(days).sort().some(d=>(bal+=days[d])<0);
+}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function burst(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const d=document.createElement('div');d.className='burst';d.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg>';
+  document.body.append(d);setTimeout(()=>d.remove(),1100);
+}
+function moveInd(){const b=document.querySelector('nav button.on'),n=$('ind');if(!b)return;n.style.width=b.offsetWidth+'px';n.style.height=b.offsetHeight+'px';n.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`}
+document.addEventListener('click',e=>{if(e.target.closest('button'))buzz(8)});
+function toast(text,bad,undo){buzz(bad?[30,40,30]:12);if(undo)burst();
+  const box=$('msg');box.textContent=text;box.className=bad?'bad':'';box.hidden=false;
+  if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{box.hidden=true;undo()};box.append(b)}
+  clearTimeout(toast.t);toast.t=setTimeout(()=>box.hidden=true,undo?6000:3500);
+}
+// Apply a change only if it can be stored
+function commit(next){
+  try{localStorage.setItem(KEY,JSON.stringify(next))}
+  catch(e){toast('Could not save. Storage may be full or blocked.',true);return false}
+  data=next;render();return true;
+}
+
+// raw=true: value is already formatted text (money), so it is not animated
+const stats=(list,cls='')=>`<div class="stats ${cls}">`+list.map(([label,v,c,raw])=>`<div><span>${label}</span><b class="${c||''}${raw?' money':''}"${raw?'':` data-k="${label}" data-v="${v}"`}>${v}</b></div>`).join('')+'</div>';
+const chips=(brands,on)=>brands.length<2?'':['',...brands].map(b=>`<button type="button" data-brand="${esc(b)}" class="${b===on?'on':''}">${b?badge(b,22)+esc(b):'All'}</button>`).join('');
+const none=text=>`<p class="empty">${text}</p>`;
+const table=(heads,rows,foot)=>{
+  const tr=(r,t)=>'<tr>'+r.map(c=>`<${t}>${c}</${t}>`).join('')+'</tr>';
+  return `<div class="scroll"><table><thead>${tr(heads,'th')}</thead><tbody>${rows.map(r=>tr(r,'td')).join('')}</tbody>${foot?`<tfoot>${tr(foot,'td')}</tfoot>`:''}</table></div>`;
+};
+const entryRow=(m,withLabels)=>{
+  const mod=modelById(m.model), has=m.price!==undefined;
+  const bits=[withLabels?kind(m)+' '+shortDate(m.date):'',m.type==='adj'?esc(m.reason||'Adjustment'):'',has?`${money(m.price)} each`:'',esc(m.note||'')].filter(Boolean).join(' · ');
+  return `<div class="item">${badge(brandOf(mod),38)}<div><strong>${esc(full(mod))}</strong>${bits?`<small>${bits}</small>`:''}</div>
+    <div class="amt ${m.type}"><b>${m.type==='adj'?(m.adj===-1?'−':'+')+m.qty+' pcs':has?money(cents(m)/100):m.qty+' pcs'}</b>${has?`<small>${m.qty} pcs</small>`:''}</div><button class="link" data-entry="${esc(m.id)}">Edit</button></div>`;
+};
+const newest=list=>[...list].reverse().sort((a,b)=>b.date.localeCompare(a.date));
+
+function prefill(){
+  if(ui.priceTouched)return;
+  const m=modelById(ui.pick), v=m&&(ui.type==='out'?m.sell:m.buy);
+  $('price').value=v===undefined?'':v;
+}
+function renderPicker(){
+  const brands=brandList();
+  if(!brands.includes(ui.pickBrand))ui.pickBrand='';
+  if(!modelById(ui.pick))ui.pick='';
+  $('pickChips').innerHTML=chips(brands,ui.pickBrand);
+  const q=$('pickSearch').value.trim().toLowerCase();
+  const list=sorted().filter(m=>(!ui.pickBrand||brandOf(m)===ui.pickBrand)&&full(m).toLowerCase().includes(q));
+  $('pickList').innerHTML=list.map(m=>`<button type="button" data-pick="${esc(m.id)}" class="${m.id===ui.pick?'on':''}" aria-pressed="${m.id===ui.pick}"><span class="nm">${badge(brandOf(m),28)}${esc(full(m))}</span><span class="left">${stockOf(m)} left</span></button>`).join('')||none('No matching model');
+  all('.seg [data-type]').forEach(b=>{b.classList.toggle('on',b.dataset.type===ui.type);b.setAttribute('aria-pressed',b.dataset.type===ui.type)});
+  const out=ui.type==='out', mod=modelById(ui.pick), qty=$('qty').value, pr=$('price').value;
+  const amount=whole(qty,1)&&pr!==''&&okPrice(pr)?money(Math.round(Number(pr)*100)*Number(qty)/100):'';
+  $('total').textContent=amount||'—';
+  document.querySelector('.pricerow').hidden=ui.type==='adj';$('adjWrap').hidden=ui.type!=='adj';
+  $('priceLbl').textContent=out?'Selling price each (optional)':'Buying price each (optional)';
+  $('dateLbl').textContent=out?'Date sold':ui.type==='in'?'Date received':'Date of adjustment';
+  const btn=$('saveMove');btn.className='big '+ui.type;
+  btn.textContent=mod?`${out?'Sell':ui.type==='in'?'Receive':'Adjust'} ${qty||''} × ${full(mod)}${amount?' · '+amount:''}`:'Choose a model';
+  $('dateWarn').hidden=$('date').value===today();
+}
+
+function renderStock(){
+  const brands=brandList(), LD=lastDates();
+  const lowCount=data.models.filter(m=>stockOf(m)<=m.low).length;
+  if(![...brands,'__low'].includes(ui.stockBrand))ui.stockBrand='';
+  $('stockChips').innerHTML=['',...brands,'__low'].map(b=>`<button data-brand="${esc(b)}" class="${b===ui.stockBrand?'on':''}">${b==='__low'?`Low stock (${lowCount})`:b?badge(b,22)+esc(b):'All'}</button>`).join('');
+  const q=$('search').value.trim().toLowerCase();
+  const show=sorted().filter(m=>full(m).toLowerCase().includes(q)&&(!ui.stockBrand||(ui.stockBrand==='__low'?stockOf(m)<=m.low:brandOf(m)===ui.stockBrand)));
+  $('stockList').innerHTML=[...new Set(show.map(brandOf))].map(b=>{
+    const list=show.filter(m=>brandOf(m)===b);
+    return `<div class="card"><div class="bh"><button class="logo" data-logo="${esc(b)}" aria-label="Change logo for ${esc(b)}">${badge(b,44)}</button><h2>${esc(b)} · ${list.reduce((t,m)=>t+stockOf(m),0)} pcs</h2></div>`+list.map(m=>{
+      const s=stockOf(m), L=LD[m.id]||{};
+      const tag=s===0?'<span class="tag low">OUT OF STOCK</span>':s<=m.low?'<span class="tag low">LOW</span>':'';
+      const when=[L.out?'Last sold '+shortDate(L.out):'Never sold',L.in?'Last received '+shortDate(L.in):''].filter(Boolean).join(' · ');
+      return `<div class="item"><div>${esc(m.name)}${tag}<small>${when}</small></div><span class="qty">${s}</span><button class="link" data-model="${esc(m.id)}">Edit</button></div>`;
+    }).join('')+'</div>';
+  }).join('')||`<div class="card">${none(data.models.length?'Nothing matches.':'No models yet.')}</div>`;
+}
+
+function monthData(){
+  const month=$('month').value, first=month+'-01';
+  const before=data.moves.filter(m=>m.date<first), inMonth=data.moves.filter(m=>m.date.startsWith(month));
+  const rows=sorted().map(mod=>{
+    const open=stockOf(mod,before), mine=inMonth.filter(m=>m.model===mod.id), i=sum(mine,'in'), o=sum(mine,'out'), a=mine.reduce((s,m)=>m.type==='adj'?s+signed(m):s,0);
+    return {brand:brandOf(mod),name:mod.name,f:[open,i,o,open+i-o+a,sumC(mine,'out'),sumC(mine,'in'),a,profitC(mine)]};
+  });
+  return {month,inMonth,rows};
+}
+function renderReport(){
+  const {inMonth,rows}=monthData();
+  if(!rows.length){$('report').innerHTML=`<div class="card">${none('Add a model to see totals.')}</div>`;return}
+  const total=list=>list.reduce((t,r)=>t.map((v,k)=>v+r.f[k]),[0,0,0,0,0,0,0,0]);
+  const cells=f=>[f[0],f[1],f[2],f[6]?(f[6]>0?'+':'')+f[6]:'–',f[3],money(f[4]/100),money(f[7]/100)];
+  const heads=['Opening','Received','Sold','Adj','Closing','Sales','Profit'];
+  const groups=brandList().map(b=>({b,rows:rows.filter(r=>r.brand===b)}));
+  const t=total(rows);
+  const days=[...new Set(inMonth.map(m=>m.date))].sort();
+  const unpriced=inMonth.filter(m=>m.type==='out'&&m.price===undefined).length;
+  const open=new Set([...all('#report details[open]')].map(d=>d.dataset.key));
+  const fold=(key,title,hint,body)=>`<details class="card" data-key="${esc(key)}" ${open.has(key)?'open':''}><summary><b class="sn">${key.startsWith('b:')?badge(title,26):''}${esc(title)}</b><span>${hint}</span></summary>${body}</details>`;
+  $('report').innerHTML=stats([['Opening',t[0]],['Received',t[1],'in'],['Sold',t[2],'out'],['Closing',t[3]]])
+    +stats([['Sales',money(t[4]/100),'','raw'],['Purchases',money(t[5]/100),'','raw'],['Profit',money(t[7]/100),t[7]<0?'out':'in','raw']])+'<p class="hint">Profit = sales minus the average cost of the pieces sold. Adjustments (damaged, count fixes, returns) change stock but are not sales or purchases.</p>'
+    +(unpriced?`<p class="hint">${unpriced} sold ${unpriced===1?'entry has':'entries have'} no price and ${unpriced===1?'is':'are'} not counted in Sales.</p>`:'')
+    +`<div class="card"><h2>Overall total by brand</h2>${table(['Brand',...heads],groups.map(g=>[`<span class="nm">${badge(g.b,22)}${esc(g.b)}</span>`,...cells(total(g.rows))]),['All brands',...cells(t)])}</div>`
+    +groups.map(g=>{const s=total(g.rows);return fold('b:'+g.b,g.b,`received ${s[1]} · sold ${s[2]} · left ${s[3]}`,table(['Model',...heads],g.rows.map(r=>[esc(r.name),...cells(r.f)]),['Total',...cells(s)]))}).join('')
+    +fold('days','Day by day',`${days.length} day${days.length===1?'':'s'}`,days.length?table(['Date','Received','Sold','Sales'],days.map(d=>{const l=inMonth.filter(m=>m.date===d);return [niceDate(d),sum(l,'in'),sum(l,'out'),money(sumC(l,'out')/100)]})):none('No entries this month.'));
+}
+
+function renderHistory(){
+  const out=ui.htype==='out';
+  all('#hSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.htype===ui.htype);b.setAttribute('aria-pressed',b.dataset.htype===ui.htype)});
+  const keep=$('hModel').value;
+  $('hModel').innerHTML='<option value="">All models</option>'+sorted().map(m=>`<option value="${esc(m.id)}">${esc(full(m))}</option>`).join('');
+  if(modelById(keep))$('hModel').value=keep;
+  const from=$('hFrom').value,to=$('hTo').value,id=$('hModel').value,q=$('hNote').value.trim().toLowerCase();
+  const list=newest(data.moves.filter(m=>m.type===ui.htype&&(!from||m.date>=from)&&(!to||m.date<=to)&&(!id||m.model===id)&&(m.note||'').toLowerCase().includes(q)));
+  $('hStats').innerHTML=ui.htype==='adj'?stats([['Entries',list.length],['Net pieces',list.reduce((t,m)=>t+signed(m),0),'adj']]):stats([['Entries',list.length],['Pieces',list.reduce((t,m)=>t+m.qty,0),ui.htype],[out?'Sales':'Cost',money(list.reduce((t,m)=>t+cents(m),0)/100),'','raw']]);
+  const days=[...new Set(list.slice(0,ui.limit).map(m=>m.date))];
+  $('histList').innerHTML=days.length?days.map(d=>{
+    const day=list.filter(m=>m.date===d), amt=day.reduce((t,m)=>t+cents(m),0);
+    return `<div class="card"><div class="dh">${longDate(d)}<span>${day.reduce((t,m)=>t+m.qty,0)} pcs${amt?' · '+money(amt/100):''}</span></div>${day.map(m=>entryRow(m)).join('')}</div>`;
+  }).join(''):`<div class="card">${none('No '+({out:'sold',in:'received',adj:'adjustment'})[ui.htype]+' entries found.')}</div>`;
+  $('more').hidden=list.length<=ui.limit;
+}
+
+function renderDash(){
+  if(!data.models.length){$('dashBody').innerHTML=`<div class="card">${none('Add your first LCD model in Stock to see your dashboard.')}</div>`;return}
+  const T=today(),M=T.slice(0,7),td=data.moves.filter(m=>m.date===T),mo=data.moves.filter(m=>m.date.startsWith(M));
+  let i=0;const sty=()=>`style="--i:${i++}"`;
+  const tile=(l,c,cls='')=>`<div class="tile ${cls}" ${sty()}><span>${l}</span><b data-k="d-${l}" data-f="m" data-v="${Math.round(c)}">${money(c/100)}</b></div>`;
+  const val=data.models.reduce((t,m)=>t+Math.max(stockOf(m),0)*(COST.avg[m.id]||0),0);
+  const days=[...Array(14)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-13+k);const s=iso(d);return [s,sumC(data.moves.filter(m=>m.date===s),'out')]});
+  const mx=Math.max(...days.map(d=>d[1]),1);
+  const byB={};mo.forEach(m=>{if(m.type==='out'&&m.price!==undefined){const b=brandOf(modelById(m.model));byB[b]=(byB[b]||0)+cents(m)}});
+  const bl=Object.entries(byB).sort((a,b)=>b[1]-a[1]).slice(0,6), bm=Math.max(...bl.map(x=>x[1]),1);
+  const sold={};mo.forEach(m=>{if(m.type==='out')sold[m.model]=(sold[m.model]||0)+m.qty});
+  const best=Object.entries(sold).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const low=data.models.filter(m=>stockOf(m)<=m.low).sort((a,b)=>stockOf(a)-stockOf(b)).slice(0,6);
+  const nocost=mo.filter(m=>COST.no.has(m.id)&&m.price!==undefined).length;
+  const row=(m,r)=>`<div class="item">${badge(brandOf(m),34)}<div>${esc(full(m))}</div>${r}</div>`;
+  $('dashBody').innerHTML=`<div class="tiles">${tile('Stock value',val,'hero')}${tile('Sales today',sumC(td,'out'))}${tile('Profit today',profitC(td))}${tile('Sales this month',sumC(mo,'out'))}${tile('Profit this month',profitC(mo))}${tile('Purchases this month',sumC(mo,'in'))}</div>`
+   +`<p class="hint" ${sty()}>Stock value and profit use average cost.${nocost?` ${nocost} sale${nocost===1?'':'s'} this month ha${nocost===1?'s':'ve'} no buying price, so profit is overstated. Set buying prices in Stock.`:''}</p>`
+   +`<div class="card" ${sty()}><h2>Sales, last 14 days</h2><div class="bars">${days.map((d,k)=>`<i class="${d[0]===T?'now':''}" style="height:${Math.max(3,d[1]/mx*100)}%;animation-delay:${k*35}ms" title="${esc(niceDate(d[0]))}: ${esc(money(d[1]/100))}"></i>`).join('')}</div><div class="bars lab">${days.map(d=>`<span>${d[0].slice(8)}</span>`).join('')}</div></div>`
+   +`<div class="card" ${sty()}><h2>Sales by brand this month</h2>${bl.length?bl.map(([b,c],k)=>`<div class="hb"><span class="nm">${badge(b,22)}${esc(b)}</span><b>${money(c/100)}</b><u style="width:${c/bm*100}%;animation-delay:${k*70}ms"></u></div>`).join(''):none('No priced sales this month yet.')}</div>`
+   +`<div class="card" ${sty()}><h2>Low stock</h2>${low.length?low.map(m=>row(m,`<span class="qty ${stockOf(m)===0?'out':'adj'}">${stockOf(m)}<small>${stockOf(m)===0?'out':'low'}</small></span>`)).join(''):none('Everything is above its low-stock level.')}</div>`
+   +`<div class="card" ${sty()}><h2>Best sellers this month</h2>${best.length?best.map(([id,q])=>row(modelById(id),`<span class="qty out">${q}<small>sold</small></span>`)).join(''):none('No sales this month yet.')}</div>`;
+}
+function render(){
+  const has=data.models.length>0, todays=data.moves.filter(m=>m.date===today());
+  $('welcome').hidden=has;$('homeCols').hidden=!has;$('homeStats').hidden=!has;
+  $('homeStats').innerHTML=stats([['In stock',data.models.reduce((t,m)=>t+stockOf(m),0)],['Sold today',sum(todays,'out'),'out'],['Sales today',money(sumC(todays,'out')/100),'','raw']]);
+  const latest=[...data.moves].reverse().slice(0,6);
+  $('todayList').innerHTML=latest.length?latest.map(m=>entryRow(m,true)).join(''):none('Nothing recorded yet.');
+
+  let last='';try{last=localStorage.getItem(BKEY)||''}catch(e){}
+  $('lastBackup').textContent=last?'Last backup downloaded: '+niceDate(last):'No backup downloaded yet.';
+  const age=last?Math.floor((new Date(today())-new Date(last))/864e5):Infinity;
+  $('backupWarn').hidden=!(data.moves.length&&age>=7);
+  $('backupWarn').textContent=last?`Last backup was ${age} days ago. Open Backup to download a new one.`:'You have no backup yet. Open Backup to download one.';
+
+  $('brands').innerHTML=[...new Set([...POPULAR,...brandList().filter(b=>b!=='Other')])].map(b=>`<option value="${esc(b)}">`).join('');
+  COST=computeCosts();renderDash();renderPicker();renderStock();renderReport();renderHistory();countUp();
+}
+
+function showTab(tab){
+  ui.tab=tab;
+  all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  all('section').forEach(s=>s.classList.toggle('on',s.id===tab));
+  $('msg').hidden=true;scrollTo(0,0);
+  const sec=$(tab);sec.classList.remove('enter');void sec.offsetWidth;sec.classList.add('enter');setTimeout(()=>sec.classList.remove('enter'),900);moveInd();
+}
+
+function openModel(id){
+  const m=id&&modelById(id);ui.editModel=m?m.id:null;
+  $('modelTitle').textContent=m?'Edit model':'Add LCD model';
+  $('startLabel').textContent=m?'Starting quantity':'Quantity now';
+  $('mBrand').value=m?m.brand||'':(ui.stockBrand&&ui.stockBrand!=='__low'&&ui.stockBrand!=='Other'?ui.stockBrand:'');
+  $('mName').value=m?m.name:'';$('mStart').value=m?m.start:'';$('mLow').value=m?m.low:3;
+  $('mSell').value=m&&m.sell!==undefined?m.sell:'';$('mBuy').value=m&&m.buy!==undefined?m.buy:'';
+  $('bPick').innerHTML=POPULAR.map(b=>`<button type="button" data-fill="${esc(b)}">${badge(b,26)}${esc(b)}</button>`).join('');
+  $('mDelete').hidden=!m;$('modelErr').hidden=true;
+  $('modelDlg').showModal();
+}
+function openEntry(id){
+  const m=data.moves.find(x=>x.id===id);ui.editEntry=id;
+  $('entryTitle').textContent=full(modelById(m.model));
+  $('eType').value=m.type;$('eType').options[2].disabled=m.type!=='adj';$('eType').disabled=m.type==='adj';$('eQty').value=m.qty;$('eDate').value=m.date;$('eNote').value=m.note||'';
+  $('ePrice').value=m.price===undefined?'':m.price;
+  $('eDate').max=today();$('entryErr').hidden=true;
+  $('entryDlg').showModal();
+}
+let brandName='';
+function openBrand(b){brandName=b;renderBrandDlg();$('brandDlg').showModal()}
+function renderBrandDlg(){
+  $('brandPrev').innerHTML=badge(brandName,88);$('brandName').textContent=brandName;
+  $('lgRemove').hidden=!(data.logos&&data.logos[brandName]);
+}
+$('lgFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type))return toast('Use a PNG, JPG or WebP image.',true);
+  const url=URL.createObjectURL(f), img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const r=Math.min(128/img.width,128/img.height), w=img.width*r, h=img.height*r;
+    c.getContext('2d').drawImage(img,(128-w)/2,(128-h)/2,w,h);URL.revokeObjectURL(url);
+    if(commit({...data,logos:{...(data.logos||{}),[brandName]:c.toDataURL('image/png')}})){renderBrandDlg();toast('Logo saved.')}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read that image.',true)};
+  img.src=url;
+};
+$('lgRemove').onclick=()=>{const l={...data.logos};delete l[brandName];if(commit({...data,logos:l}))renderBrandDlg()};
+const fail=(id,text)=>{$(id).textContent=text;$(id).hidden=false};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const d=t.dataset;
+  if(d.tab)showTab(d.tab);
+  else if('add' in d)openModel();
+  else if('close' in d)t.closest('dialog').close();
+  else if(d.type){ui.type=d.type;prefill();renderPicker()}
+  else if(d.htype){ui.htype=d.htype;ui.limit=50;renderHistory()}
+  else if(d.pick){ui.pick=d.pick;prefill();const top=$('pickList').scrollTop;renderPicker();$('pickList').scrollTop=top}
+  else if(d.step){$('qty').value=Math.max(1,(Math.floor(Number($('qty').value))||0)+Number(d.step));renderPicker()}
+  else if('brand' in d){
+    if(t.closest('#pickChips')){ui.pickBrand=d.brand;ui.pick='';prefill();renderPicker()}
+    else{ui.stockBrand=d.brand;renderStock()}
+  }
+  else if(d.model)openModel(d.model);
+  else if(d.logo)openBrand(d.logo);
+  else if(d.fill){$('mBrand').value=d.fill;$('mName').focus()}
+  else if(d.entry)openEntry(d.entry);
+  else if(d.month){
+    const [y,m]=($('month').value||today().slice(0,7)).split('-').map(Number);
+    $('month').value=iso(new Date(y,m-1+Number(d.month),1)).slice(0,7);renderReport();
+  }
+});
+
+$('moveForm').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pickSearch')e.preventDefault()});
+$('moveForm').onsubmit=e=>{
+  e.preventDefault();
+  const mod=modelById(ui.pick), qty=$('qty').value, date=$('date').value, pr=$('price').value, note=$('note').value.trim();
+  if(!mod)return toast('Choose a model first.',true);
+  if(!whole(qty,1))return toast('Enter a whole number, 1 or more.',true);
+  if(!okPrice(pr))return toast('Enter a price of 0 or more, or leave it empty.',true);
+  if(!date||date>today())return toast('Choose today or an earlier date.',true);
+  const move={id:uid(),date,model:mod.id,type:ui.type,qty:Number(qty),note,...(pr!==''&&ui.type!=='adj'?{price:toPrice(pr)}:{})};
+  if(ui.type==='adj'){const [r,s]=$('adjReason').value.split('|');move.reason=r;move.adj=Number(s)}
+  const moves=[...data.moves,move];
+  if(goesNegative(mod,moves))return toast(`Not enough stock of ${full(mod)} on that date.`,true);
+  // Clear the selection so a second tap cannot record the same entry twice
+  const was={pick:ui.pick,touched:ui.priceTouched};
+  ui.pick='';ui.priceTouched=false;$('qty').value=1;$('note').value='';$('pickSearch').value='';$('price').value='';
+  if(commit({...data,moves}))toast(`${kind(move)} ${move.qty} × ${full(mod)}${move.price!==undefined?' · '+money(cents(move)/100):''}`,false,()=>removeEntry(move.id));
+  else{ui.pick=was.pick;ui.priceTouched=was.touched;$('qty').value=qty;$('note').value=note;$('price').value=pr;renderPicker()}
+};
+
+function removeEntry(id){
+  const move=data.moves.find(m=>m.id===id);if(!move)return false;
+  const moves=data.moves.filter(m=>m.id!==id);
+  if(goesNegative(modelById(move.model),moves)){toast('Cannot delete: later sold entries depend on this stock.',true);return false}
+  return commit({...data,moves});
+}
+
+$('modelForm').onsubmit=e=>{
+  e.preventDefault();
+  const typed=titleCase($('mBrand').value.trim()), name=titleCase($('mName').value.trim()), start=$('mStart').value.trim()||'0', low=$('mLow').value, sell=$('mSell').value, buy=$('mBuy').value, id=ui.editModel;
+  if(!typed||!name)return fail('modelErr','Enter both a brand and a model.');
+  if(!whole(start,0)||!whole(low,0))return fail('modelErr','Quantities must be whole numbers, 0 or more.');
+  if(!okPrice(sell)||!okPrice(buy))return fail('modelErr','Prices must be 0 or more, or empty.');
+  const others=data.models.filter(m=>m.id!==id);
+  // Reuse existing spelling so "samsung" and "Samsung" stay one category
+  const brand=[...others.map(brandOf),...POPULAR].find(b=>b.toLowerCase()===typed.toLowerCase())||typed;
+  if(others.some(m=>full(m).toLowerCase()===(brand+' '+name).toLowerCase()))return fail('modelErr','That model already exists.');
+  const mod={id:id||uid(),brand,name,start:Number(start),low:Number(low),...(sell!==''?{sell:toPrice(sell)}:{}),...(buy!==''?{buy:toPrice(buy)}:{})};
+  if(goesNegative(mod,data.moves))return fail('modelErr','Starting quantity is too low for the entries already recorded.');
+  const models=id?data.models.map(m=>m.id===id?mod:m):[...data.models,mod];
+  if(commit({...data,models})){$('modelDlg').close();toast('Model saved.')}
+};
+$('mDelete').onclick=()=>{
+  const m=modelById(ui.editModel), n=data.moves.filter(x=>x.model===m.id).length;
+  if(!confirm(`Delete ${full(m)} and its ${n} entries? Past monthly totals will change. This cannot be undone.`))return;
+  if(commit({...data,models:data.models.filter(x=>x.id!==m.id),moves:data.moves.filter(x=>x.model!==m.id)})){$('modelDlg').close();toast('Model deleted.')}
+};
+
+$('entryForm').onsubmit=e=>{
+  e.preventDefault();
+  const old=data.moves.find(m=>m.id===ui.editEntry), qty=$('eQty').value, date=$('eDate').value, pr=$('ePrice').value;
+  if(!whole(qty,1))return fail('entryErr','Enter a whole number, 1 or more.');
+  if(!okPrice(pr))return fail('entryErr','Price must be 0 or more, or empty.');
+  if(!date||date>today())return fail('entryErr','Choose today or an earlier date.');
+  const next={...old,type:$('eType').value,qty:Number(qty),date,note:$('eNote').value.trim()};
+  if(pr==='')delete next.price;else next.price=toPrice(pr);
+  const moves=data.moves.map(m=>m===old?next:m);
+  if(goesNegative(modelById(old.model),moves))return fail('entryErr','This change would make stock go below zero.');
+  if(commit({...data,moves})){$('entryDlg').close();toast('Entry updated.')}
+};
+$('eDelete').onclick=()=>{
+  if(!confirm('Delete this entry?'))return;
+  const ok=removeEntry(ui.editEntry);$('entryDlg').close();
+  if(ok)toast('Entry deleted.');
+};
+
+$('qty').oninput=renderPicker;
+$('price').oninput=()=>{ui.priceTouched=true;renderPicker()};
+$('pickSearch').oninput=renderPicker;
+$('date').onchange=()=>{ui.dateTouched=$('date').value!==today();renderPicker()};
+$('search').oninput=renderStock;
+$('month').onchange=()=>{if(!$('month').value)$('month').value=today().slice(0,7);renderReport()};
+['hFrom','hTo','hModel','hNote'].forEach(id=>$(id).addEventListener('input',()=>{ui.limit=50;renderHistory()}));
+$('hClear').onclick=()=>{['hFrom','hTo','hModel','hNote'].forEach(id=>$(id).value='');ui.limit=50;renderHistory()};
+$('more').onclick=()=>{ui.limit+=50;renderHistory()};
+$('curIn').value=cur;
+$('curIn').oninput=()=>{
+  cur=$('curIn').value.replace(/[<>&"'`]/g,'').slice(0,4)||'₱';
+  try{localStorage.setItem(CKEY,cur)}catch(e){}
+  render();
+};
+
+function download(name,text,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function csv(name,rows){
+  // Prefix formula characters so Excel treats typed text as text
+  const cell=v=>{let s=String(v);if(typeof v==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  download(name,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
+}
+$('bSave').onclick=()=>{
+  download(`lcd-backup-${today()}.json`,JSON.stringify(data),'application/json');
+  try{localStorage.setItem(BKEY,today())}catch(e){}
+  render();
+};
+$('bCsv').onclick=()=>csv(`lcd-history-${today()}.csv`,[['Date','Brand','Model','Type','Quantity','Price each','Total','Note'],
+  ...[...data.moves].sort((a,b)=>a.date.localeCompare(b.date)).map(m=>{const x=modelById(m.model);return [m.date,brandOf(x),x.name,m.type==='out'?'SOLD':m.type==='in'?'RECEIVED':'ADJUST '+(m.adj===-1?'-':'+')+' '+(m.reason||''),m.qty,m.price===undefined?'':m.price,m.price===undefined?'':cents(m)/100,m.note||'']})]);
+$('bMonthCsv').onclick=()=>{
+  const {month,rows}=monthData();
+  const fig=f=>[f[0],f[1],f[2],f[3],f[4]/100,f[5]/100];
+  const line=(a,b,list)=>[a,b,...fig(list.reduce((t,r)=>t.map((v,k)=>v+r.f[k]),[0,0,0,0,0,0]))];
+  csv(`lcd-month-${month}.csv`,[['Brand','Model','Opening','Received','Sold','Closing','Sales','Purchases'],
+    ...brandList().flatMap(b=>{const l=rows.filter(r=>r.brand===b);return [...l.map(r=>[b,r.name,...fig(r.f)]),line(b,'TOTAL',l)]}),
+    line('ALL BRANDS','TOTAL',rows)]);
+};
+$('bLoad').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  let d=null;try{d=JSON.parse(await file.text())}catch(err){}
+  if(!valid(d))toast('That is not a valid backup file.',true);
+  else if(confirm(`Replace all current data with this backup (${d.models.length} models, ${d.moves.length} entries)?`)&&commit(d))toast('Backup restored.');
+  e.target.value='';
+};
+
+// Stay in step with another open tab, and with the date changing overnight
+addEventListener('storage',e=>{if(e.key===KEY){all('dialog[open]').forEach(d=>d.close());data=load();render()}});
+function refreshDay(){
+  if(!ui.dateTouched)$('date').value=today();
+  $('date').max=today();render();
+}
+addEventListener('focus',refreshDay);
+
+// ---- PWA: offline, updates, install, protected storage, share backup ----
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const ask=w=>{$('upd').hidden=false;$('updBtn').onclick=()=>w.postMessage('SKIP_WAITING')};
+    if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+  }).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+}
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('bInstall').hidden=false});
+$('bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('bInstall').hidden=true};
+addEventListener('appinstalled',()=>{$('bInstall').hidden=true;toast('App installed.')});
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('iosHint').hidden=false;
+(async()=>{
+  const el=$('stStatus');
+  try{
+    let p=await navigator.storage.persisted();
+    if(!p)p=await navigator.storage.persist();
+    el.innerHTML=p?'<span class="ok">Storage protected.</span> The browser will not clear your data to free space.':'Storage not guaranteed. Install the app and keep regular backups.';
+  }catch(e){el.textContent='Storage status unavailable. Keep regular backups.'}
+})();
+$('bShare').onclick=async()=>{
+  const name=`lcd-backup-${today()}.json`, text=JSON.stringify(data);
+  try{
+    const f=new File([text],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'LCD Stock backup'});
+    else download(name,text,'application/json');
+    try{localStorage.setItem(BKEY,today())}catch(e){}
+    render();
+  }catch(e){if(e.name!=='AbortError')toast('Could not share. Use Download backup instead.',true)}
+};
+
+const setTheme=n=>{document.documentElement.dataset.theme=n;try{localStorage.setItem('lcdStock.theme',n)}catch(e){}all('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===n))};
+all('#themes button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+setTheme(document.documentElement.dataset.theme||'midnight');
+
+addEventListener('resize',moveInd);addEventListener('load',moveInd);
+// Capitalise the first letter of every all-lowercase word (names like iPhone or POCO are left alone)
+function titleCase(s){return s.replace(/\b[a-z][a-z0-9]*\b/g,w=>w[0].toUpperCase()+w.slice(1))}
+['mBrand','mName'].forEach(id=>$(id).addEventListener('input',e=>{const el=e.target,p=el.selectionStart,v=titleCase(el.value);if(v!==el.value){el.value=v;el.setSelectionRange(p,p)}}));
+// Number boxes: tapping selects the contents, so you can type straight over them
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type=number]'))setTimeout(()=>e.target.select(),0)});
+
+$('month').value=today().slice(0,7);
+refreshDay();
+{const n=$('ind');n.style.transition='none';moveInd();requestAnimationFrame(()=>requestAnimationFrame(()=>n.style.transition=''))}
+$('dash').classList.add('enter');setTimeout(()=>$('dash').classList.remove('enter'),900);
+</script>
+</body>
+</html>
